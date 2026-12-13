@@ -2,7 +2,7 @@ import argparse
 import getpass
 import os
 import sqlite3
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .catalog import utc_stamp
@@ -17,8 +17,11 @@ DEMO_EVENTS = (
 )
 
 
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
 def seed_demo(database: Path) -> int:
-    today = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+    today = datetime.now(IST).replace(minute=0, second=0, microsecond=0)
     with connection(database, write=True) as db:
         before = db.total_changes
         db.executemany(

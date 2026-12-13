@@ -65,7 +65,9 @@ def book(event_id: ResourceId, body: TicketQuantity, request: Request, user: Use
         if event["starts_at"] <= now:
             raise HTTPException(409, "This event has already started.")
         if body.tickets > event["seats_available"]:
-            raise HTTPException(409, f"Only {event['seats_available']} seats are available.")
+            left = event["seats_available"]
+            noun = "seat is" if left == 1 else "seats are"
+            raise HTTPException(409, f"Only {left} {noun} available.")
         db.execute("UPDATE events SET seats_available = seats_available - ? WHERE id=?",
                    (body.tickets, event_id))
         booking_id = db.execute(

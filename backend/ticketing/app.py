@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
-from . import auth, catalog
+from . import auth, bookings, catalog
 from .store import initialize
 
 
@@ -21,6 +21,7 @@ def create_app(database: Path | str | None = None, *, clock: Callable[[], dateti
     app.state.clock = clock or (lambda: datetime.now(UTC))
     app.include_router(auth.router)
     app.include_router(catalog.router)
+    app.include_router(bookings.router)
 
     @app.get("/api/health")
     def health():

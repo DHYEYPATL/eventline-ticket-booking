@@ -28,6 +28,17 @@ CREATE TABLE IF NOT EXISTS events (
     archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1))
 );
 CREATE INDEX IF NOT EXISTS events_timeline ON events(archived, starts_at);
+CREATE TABLE IF NOT EXISTS bookings (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    event_id INTEGER NOT NULL REFERENCES events(id),
+    tickets INTEGER NOT NULL CHECK (tickets > 0),
+    unit_price_cents INTEGER NOT NULL CHECK (unit_price_cents >= 0),
+    total_cents INTEGER NOT NULL CHECK (total_cents = unit_price_cents * tickets),
+    booked_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled'))
+);
+CREATE INDEX IF NOT EXISTS bookings_by_user ON bookings(user_id, booked_at DESC, id DESC);
 """
 
 

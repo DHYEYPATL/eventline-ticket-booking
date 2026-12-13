@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import UTC, datetime
+from datetime import datetime
 from decimal import Decimal
 from typing import Annotated
 
@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 from .auth import Admin, User
+from .common import cents, missing_event, money, utc_stamp
 from .schemas import Input, ResourceId
 from .store import connection
 
@@ -59,18 +60,6 @@ class Filters(Input):
     max_price: Price | None = None
 
 
-def utc_stamp(value: datetime) -> str:
-    return value.astimezone(UTC).isoformat(timespec="microseconds")
-
-
-def cents(value: Decimal) -> int:
-    return int(value * 100)
-
-
-def money(value: int) -> Decimal:
-    return Decimal(value).scaleb(-2)
-
-
 def as_event(row: sqlite3.Row) -> Event:
     data = dict(row)
     return Event(**data, ticket_price=money(data.pop("price_cents")))
@@ -79,10 +68,6 @@ def as_event(row: sqlite3.Row) -> Event:
 def event_fields(body: EventDetails) -> tuple:
     return (body.code.upper(), body.name, body.venue, body.category,
             utc_stamp(body.starts_at), cents(body.ticket_price))
-
-
-def missing_event() -> HTTPException:
-    return HTTPException(404, "Event not found.")
 
 
 def duplicate_code(error: sqlite3.IntegrityError) -> HTTPException:

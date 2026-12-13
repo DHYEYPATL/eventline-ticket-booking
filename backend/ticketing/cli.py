@@ -5,7 +5,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .catalog import utc_stamp
+from .common import utc_stamp
 from .store import connection, create_admin, initialize
 
 DEMO_EVENTS = (

@@ -84,7 +84,7 @@
   }
 
   .button {
-    @apply inline-flex min-h-[42px] items-center justify-center whitespace-nowrap rounded-[10px] border border-transparent px-4 py-2 text-[0.86rem] font-bold transition-colors disabled:border-[#e5dddf] disabled:bg-[#ebe6e5] disabled:text-[#645d60];
+    @apply inline-flex min-h-[42px] items-center justify-center whitespace-nowrap rounded-[10px] border border-transparent px-4 py-2 text-[0.86rem] font-bold transition-colors;
   }
 
   .button.primary {
@@ -97,6 +97,10 @@
 
   .button.danger {
     @apply border-[#edd4d2] bg-[#f9e8e7] text-[#892e38] enabled:hover:bg-[#f5d5d2];
+  }
+
+  .button:disabled {
+    @apply border-[#e5dddf] bg-[#ebe6e5] text-[#645d60];
   }
 
   .text-button {

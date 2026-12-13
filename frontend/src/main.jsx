@@ -100,7 +100,7 @@ function Workspace({ api, user, onLogout }) {
       {loading && <p className="loading" role="status">Loading {page === 'bookings' ? 'your bookings' : 'events'}…</p>}
       {!readError && (!loading || items.length > 0) && <>
         {page === 'events' && (items.length ?
-          <div className="event-grid grid gap-5">{items.map(event => <EventCard key={event.id} event={event}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{items.map(event => <EventCard key={event.id} event={event}
             selected={selected === event.id} onSelect={setSelected} now={now} pending={pending}
             onBook={async (item, tickets) => {
               if (await mutate(`/events/${item.id}/book`, 'POST', { tickets }, 'Tickets booked. Find them in My bookings.')) setSelected(null)

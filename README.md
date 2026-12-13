@@ -91,22 +91,18 @@ Development followed a test-first approach for the major backend business rules.
    - Specification: [cc1c8551 — authentication tests](https://github.com/DHYEYPATL/eventline-ticket-booking/commit/cc1c8551)
    - Implementation: [ca6973ff — persistent accounts and revocable sessions](https://github.com/DHYEYPATL/eventline-ticket-booking/commit/ca6973ff)
    - The tests specified registration, duplicate account handling, login, and session behavior before the corresponding authentication implementation was introduced.
-2. **Event management**
-   - Specification: [c417d92f — event authorization, search, and uniqueness tests](https://github.com/DHYEYPATL/eventline-ticket-booking/commit/c417d92f)
-   - Implementation: [375a80b1 — event catalog and inventory management](https://github.com/DHYEYPATL/eventline-ticket-booking/commit/375a80b1)
-   - The tests covered administrator authorization, event-code uniqueness, upcoming-event discovery, and search behavior.
-3. **Booking and concurrent inventory**
+2. **Booking and concurrent inventory**
    - Specification: [24a48e03 — booking and concurrency tests](https://github.com/DHYEYPATL/eventline-ticket-booking/commit/24a48e03)
    - Implementation: [63859b20 — atomic booking and cancellation](https://github.com/DHYEYPATL/eventline-ticket-booking/commit/63859b20)
    - The test cases specified inventory validation, price snapshots, cancellation rules, and competing booking requests. The implementation introduced SQLite write transactions to prevent overselling.
-4. **Invalid SQLite resource identifiers**
+3. **Invalid SQLite resource identifiers**
    - Red: [c206a125 — resource ID boundary tests](https://github.com/DHYEYPATL/eventline-ticket-booking/commit/c206a125)
    - Green: [401a5091 — route-level resource ID validation](https://github.com/DHYEYPATL/eventline-ticket-booking/commit/401a5091)
    - This is an example with an observable failing CI run. The tests initially exposed HTTP 404 and HTTP 500 responses for invalid identifiers where HTTP 422 validation errors were expected. [View the failing GitHub Actions run](https://github.com/DHYEYPATL/eventline-ticket-booking/actions/runs/49108664745). The subsequent implementation introduced a shared `ResourceId` validation type. [View the successful GitHub Actions run after the fix](https://github.com/DHYEYPATL/eventline-ticket-booking/actions/runs/49108770898).
-5. **Booking service refactoring**
+4. **Booking service refactoring**
    - The booking and cancellation logic was subsequently separated into `booking_service.py`, while shared formatting and HTTP error helpers were extracted into `common.py`: [0a6dc0c7 — extract booking service and shared helpers](https://github.com/DHYEYPATL/eventline-ticket-booking/commit/0a6dc0c7).
    - This refactoring separated business rules from HTTP route definitions without changing the tested behavior.
-6. **Frontend visual regression**
+5. **Frontend visual regression**
    - Specification: [c6a3b9b7 — sold-out button styling test](https://github.com/DHYEYPATL/eventline-ticket-booking/commit/c6a3b9b7)
    - Fix: [36fab179 — disabled button styling correction](https://github.com/DHYEYPATL/eventline-ticket-booking/commit/36fab179)
    - A browser-level regression check exposed a styling issue after the Tailwind migration. The disabled-button styling was corrected in a subsequent commit.
@@ -164,7 +160,7 @@ AI tools were used throughout the development, implementation, testing, debuggin
 ### Tools used
 
 1. **ChatGPT**
-   ChatGPT assisted with the initial implementation and subsequent development of the application. Its contributions included:
+   ChatGPT generated the initial application, tests, documentation and commits. This was an AI-led build. Its contributions included:
    - Designing the initial backend architecture using FastAPI and SQLite.
    - Generating authentication, event management, and booking functionality.
    - Developing backend tests for validation, authorization, booking, and cancellation rules.
@@ -192,6 +188,8 @@ AI tools were used throughout the development, implementation, testing, debuggin
    - Identifying additional edge cases and test opportunities.
    - Helping refine visual regression coverage and developer documentation.
 
+`test_polish.py` came from Claude's review.
+
 > **Correction:** commit `4236337` added `prompts/chatgpt-session.md`. It was a practice example, not a record of a real session, and I should not have committed it. I removed it in `6bbd205`.
 
 ### How AI was incorporated into the workflow
@@ -215,4 +213,4 @@ The final implementation also involved deliberate engineering trade-offs, includ
 
 ### AI conversation history
 
-The original AI conversation histories associated with this assessment are maintained in the root `prompts/` directory. The directory is intended to contain the actual exported conversation files or accessible public share links for every session used during the assessment. The original export formats are preserved rather than replaced with summaries or reconstructed transcripts. Where a platform does not provide an export, the complete conversation is included in accordance with the assessment instructions.
+`prompts/` holds the Antigravity export and share links or full copies of my other AI sessions.

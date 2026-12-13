@@ -137,6 +137,15 @@ def search_events(request: Request, user: User, filters: Annotated[Filters, Quer
     return upcoming(request, filters)
 
 
+@router.get("/manage")
+def manage_events(request: Request, admin: Admin) -> list[Event]:
+    with connection(request.app.state.database) as db:
+        rows = db.execute(
+            f"SELECT {EVENT_COLUMNS} FROM events WHERE archived=0 ORDER BY starts_at DESC, id",
+        )
+        return [as_event(row) for row in rows]
+
+
 @router.post("", status_code=201)
 def create_event(body: NewEvent, request: Request, admin: Admin) -> Event:
     try:

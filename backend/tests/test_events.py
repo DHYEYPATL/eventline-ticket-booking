@@ -96,3 +96,15 @@ class EventTests(APICase):
                                  json=self.event_payload(seats_available=20))
         self.assertEqual(result.status_code, 422)
         self.assertEqual(self.client.get("/api/events", headers=self.guest).json()[0]["seats_available"], 4)
+
+    def test_add_seats_rejects_invalid_quantities_without_changing_inventory(self):
+        event = self.post_event(self.admin)
+        path = f"/api/events/{event['id']}/add-seats"
+        invalid_quantities = [0, -1, 1.5, 1.0, "2", True, None]
+        for quantity in invalid_quantities:
+            with self.subTest(quantity=quantity):
+                response = self.client.post(path, headers=self.admin, json={"seats": quantity})
+                self.assertEqual(response.status_code, 422, response.text)
+        current_events = self.client.get("/api/events", headers=self.guest).json()
+        current_event = next(item for item in current_events if item["id"] == event["id"])
+        self.assertEqual(current_event["seats_available"], 4)

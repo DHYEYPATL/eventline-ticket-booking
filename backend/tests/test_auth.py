@@ -41,3 +41,14 @@ class AuthenticationTests(APICase):
         headers = self.headers()
         self.assertEqual(self.client.post("/api/auth/logout", headers=headers).status_code, 204)
         self.assertEqual(self.client.get("/api/auth/me", headers=headers).status_code, 401)
+
+    def test_invalid_bearer_tokens_are_rejected(self):
+        self.register()
+        invalid_headers = [
+            {"Authorization": "Bearer not-a-real-token"},
+            {"Authorization": "Basic not-a-real-token"},
+        ]
+        for headers in invalid_headers:
+            with self.subTest(authorization=headers["Authorization"]):
+                response = self.client.get("/api/auth/me", headers=headers)
+                self.assertEqual(response.status_code, 401, response.text)

@@ -114,6 +114,9 @@ def organizer_journey(browser, base, screenshots):
     mobile.screenshot(path=screenshots / "mobile-explore.png", full_page=True)
     mobile.get_by_role("button", name="Admin", exact=True).click()
     expect(mobile.get_by_role("heading", name="Manage events.")).to_be_visible()
+    assert mobile.evaluate(
+        "document.documentElement.scrollWidth === window.innerWidth"
+    ), "Mobile admin dashboard has horizontal overflow"
     mobile.get_by_role("button", name="New event").click()
     fields = {
         "Event code": "SMOKE-01", "Event name": "Smoke Test Live", "Venue": "Garden Hall",

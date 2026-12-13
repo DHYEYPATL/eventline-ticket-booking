@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from datetime import timedelta
 
 from tests.support import APICase
@@ -23,7 +24,7 @@ class AuthenticationTests(APICase):
     def test_password_and_bearer_token_are_not_stored_in_plaintext(self):
         self.register()
         raw = self.login().json()["access_token"]
-        with sqlite3.connect(self.database) as db:
+        with closing(sqlite3.connect(self.database)) as db:
             stored_password, = db.execute("SELECT password_hash FROM users").fetchone()
             stored_token, = db.execute("SELECT token_hash FROM sessions").fetchone()
         self.assertNotIn("long-test-password", stored_password)

@@ -1,11 +1,9 @@
 # Eventline
 
-[![Eventline CI](https://github.com/DHYEYPATL/eventline-ticket-booking/actions/workflows/ci.yml/badge.svg?branch=eventline)](https://github.com/DHYEYPATL/eventline-ticket-booking/actions/workflows/ci.yml) [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/dhyeypatl/eventline-ticket-booking?utm_source=readme&utm_medium=badge)
+[![Eventline CI](https://github.com/DHYEYPATL/eventline-ticket-booking/actions/workflows/ci.yml/badge.svg?branch=eventline)](https://github.com/DHYEYPATL/eventline-ticket-booking/actions/workflows/ci.yml) [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/dhyeypatl/eventline-ticket-booking?utm_source=readme&utm_medium=badge) [![Demo Video](https://img.shields.io/badge/Demo_Video-1080p_Walkthrough-blue?logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1qQ04Srli1HfIO9fEHzJ60TmoYNkolVI4/view?usp=drivesdk)
 
 Eventline is a full-stack Event Ticket Booking System built with **Python 3.12+ (FastAPI)**, **file-backed SQLite**, **React**, **Tailwind CSS**, and **Vite**. Attendees can register, sign in, search upcoming events, reserve tickets atomically, and cancel before the event starts; organizers can create, edit, and archive events or add seats without affecting booking history.
 
-- **Narrated Demo Video (Google Drive):** [Watch 1080p Walkthrough](https://drive.google.com/file/d/1qQ04Srli1HfIO9fEHzJ60TmoYNkolVI4/view?usp=drivesdk) · [Local MP4](docs/demo/demo-1080p.mp4) · [Subtitles (SRT)](docs/demo/captions.en.srt) *(fictional demo data; synthetic `edge-tts` `en-US-AriaNeural` voiceover)*
-- **Architecture Diagram:** [Interactive GitDiagram](https://gitdiagram.com/dhyeypatl/eventline-ticket-booking?utm_source=readme&utm_medium=picture)
 - **Test Report:** [docs/test-report.md](docs/test-report.md) (`27` backend tests, `97%` coverage, `4` frontend unit tests, `2` Chromium E2E flows)
 
 [![Architecture diagram of dhyeypatl/eventline-ticket-booking](https://gitdiagram.com/dhyeypatl/eventline-ticket-booking/diagram.png)](https://gitdiagram.com/dhyeypatl/eventline-ticket-booking?utm_source=readme&utm_medium=picture)

@@ -16,7 +16,7 @@ Eventline is a full-stack ticket-booking kata. Attendees can create an account, 
 
 ## Run locally
 
-Prerequisites: Python 3.12, Node.js 24 and npm. The backend listens on port 8000, and the frontend's dev proxy forwards requests to it.
+Prerequisites: Python 3.12+ (verified on 3.12 and 3.13), Node.js 22+ and npm. The backend listens on port 8000, and the frontend's dev proxy forwards requests to it.
 
 **Terminal 1: backend**
 
@@ -59,8 +59,23 @@ Send `Authorization: Bearer <access_token>` for protected routes. Search combine
 - **No overselling:** A write transaction acquires the SQLite lock before reading stock or booking status. Checking stock, changing inventory and inserting a booking succeed together or roll back together. Cancellation likewise checks ownership, status and the time cutoff before restoring seats. This favors auditability and a single-instance demo over distributed writes.
 - **No rounding drift:** Integer cents are persisted, with the booking taking a snapshot of both unit price and total. Calendar times are normalized to UTC and rendered in the browser's local zone. An event at its start time is no longer bookable or cancellable.
 - **History survives deletion:** Delete archives an event, removes it from discovery, and keeps its globally unique code reserved and booking references intact. Existing confirmed bookings remain confirmed and a pre-start archived event can still have its reservations cancelled by their owners. `PUT /api/events/{id}` requires all event fields and cannot overwrite inventory (use `POST /api/events/{id}/add-seats`). Admins can create past-dated events for audit/testing, and SQLite `lower()` search is ASCII-case-insensitive.
-- **Opaque bearer sessions:** Scrypt protects passwords (12–128 characters). Sessions are random opaque bearer tokens (rather than JWTs), expire after 12 hours and can be revoked; only token hashes are stored in SQLite. The browser uses tab-scoped session storage. This demo does not include password reset, email verification, login rate limiting, real checkout or a multi-instance architecture. Before public deployment, set up TLS, rate limiting and database backups; do not distribute administrator credentials.
+- **Opaque bearer sessions (vs. JWT):** Scrypt protects passwords (12–128 characters). Sessions are random opaque bearer tokens stored as SHA-256 hashes in SQLite rather than stateless JWTs, enabling immediate server-side revocation on `POST /api/auth/logout`, 12-hour expiry, and zero JWT signing-key or algorithm-confusion surface for a single-instance app. The browser stores the token in tab-scoped `sessionStorage` (closing the tab ends the session).
 - **Reproducible development:** Backend modules separate validation, authorization, storage, shared helpers (`common.py`), and booking business logic (`booking_service.py`). The initial ChatGPT-authored commit sequence includes fast-generated red/green steps. The backend message and seed-time fixes were done test-first, followed by a separate refactor. The frontend fixes were not, except for the disabled-button visual regression test (`test(web): sold-out button must look disabled`).
+
+## TDD Journey
+
+Key Red → Green → Refactor sequences in the commit history:
+- **Booking & anti-oversell (`24a48e0` → `63859b2`)**: Failing booking/concurrency tests first, followed by atomic `BEGIN IMMEDIATE` reservation and cancellation.
+- **SQLite resource ID boundaries (`c206a12` → `401a509`)**: Failing out-of-range ID tests (`0`, `-1`, `2**63`) first, followed by shared `ResourceId` route validation.
+- **Grammar, IST seed hours & SOLID refactor (`a0def13` → `3314f04` → `0a6dc0c`)**: Failing `test_polish.py` assertions first, followed by minimal fixes and a pure refactor extracting `booking_service.py` and `common.py`.
+- **Disabled button visual regression (`c6a3b9b` → `36fab17`)**: Failing Playwright CSS check on the sold-out button first, followed by `.button:disabled` specificity fix.
+
+## Limitations & Future Work
+
+- **No self-service admin signup:** Admin accounts are created only via `python -m ticketing.cli create-admin`.
+- **Full-replace `PUT`:** `PUT /api/events/{id}` requires all event fields (no partial `PATCH`).
+- **Demo scope:** No login rate limiting, email verification, password reset, payment checkout, or multi-instance horizontal scaling (single-writer SQLite).
+- **ASCII search:** SQLite `lower()` is ASCII-case-insensitive.
 
 ## Verification
 

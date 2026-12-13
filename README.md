@@ -6,11 +6,13 @@ Eventline is a full-stack ticket-booking kata. Attendees can create an account, 
 
 ## Screenshots
 
-| Explore events | My bookings |
-| --- | --- |
-| ![Desktop event catalog](docs/screenshots/explore.png) | ![Confirmed booking and cancellation control](docs/screenshots/my-bookings.png) |
+| Explore events | My bookings | Sign in |
+| --- | --- | --- |
+| ![Desktop event catalog](docs/screenshots/explore.png) | ![Confirmed booking and cancellation control](docs/screenshots/my-bookings.png) | ![Sign-in screen](docs/screenshots/sign-in.png) |
 
-[Sign-in](docs/screenshots/sign-in.png) · [Organizer dashboard](docs/screenshots/admin.png) · [Mobile catalog](docs/screenshots/mobile-explore.png)
+| Organizer dashboard | Mobile catalog |
+| --- | --- |
+| ![Organizer dashboard](docs/screenshots/admin.png) | ![Mobile catalog](docs/screenshots/mobile-explore.png) |
 
 ## Run locally
 
@@ -56,9 +58,9 @@ Send `Authorization: Bearer <access_token>` for protected routes. Search combine
 
 - **No overselling:** A write transaction acquires the SQLite lock before reading stock or booking status. Checking stock, changing inventory and inserting a booking succeed together or roll back together. Cancellation likewise checks ownership, status and the time cutoff before restoring seats. This favors auditability and a single-instance demo over distributed writes.
 - **No rounding drift:** Integer cents are persisted, with the booking taking a snapshot of both unit price and total. Calendar times are normalized to UTC and rendered in the browser's local zone. An event at its start time is no longer bookable or cancellable.
-- **History survives deletion:** Delete archives an event, removes it from discovery, and keeps its globally unique code and booking references. A pre-start archived event can still have its existing reservations cancelled by their owners. An event edit cannot overwrite inventory.
-- **Opaque bearer sessions:** Scrypt protects passwords. Sessions are random, expire after 12 hours and can be revoked; only token hashes are stored in SQLite. The browser uses tab-scoped session storage. This demo does not include password reset, email verification, real checkout or a multi-instance architecture. Before public deployment, set up TLS, rate limiting and database backups; do not distribute administrator credentials.
-- **Reproducible development:** Backend modules separate validation, authorization, storage and the booking workflow. The Git log shows real red and green changes. One intermediate feature commit also contains initial event work; the tests came first and their subsequent contract fixes are visible.
+- **History survives deletion:** Delete archives an event, removes it from discovery, and keeps its globally unique code reserved and booking references intact. Existing confirmed bookings remain confirmed and a pre-start archived event can still have its reservations cancelled by their owners. `PUT /api/events/{id}` requires all event fields and cannot overwrite inventory (use `POST /api/events/{id}/add-seats`). Admins can create past-dated events for audit/testing, and SQLite `lower()` search is ASCII-case-insensitive.
+- **Opaque bearer sessions:** Scrypt protects passwords (12–128 characters). Sessions are random opaque bearer tokens (rather than JWTs), expire after 12 hours and can be revoked; only token hashes are stored in SQLite. The browser uses tab-scoped session storage. This demo does not include password reset, email verification, login rate limiting, real checkout or a multi-instance architecture. Before public deployment, set up TLS, rate limiting and database backups; do not distribute administrator credentials.
+- **Reproducible development:** Backend modules separate validation, authorization, storage, shared helpers (`common.py`), and booking business logic (`booking_service.py`). The initial ChatGPT-authored commit sequence includes fast-generated red/green steps; subsequent fixes and the `booking_service.py` / `common.py` refactor follow explicit red → green → refactor commits.
 
 ## Verification
 
@@ -94,8 +96,8 @@ docker exec -it CONTAINER python -m ticketing.cli create-admin organizer@example
 
 ## My AI Usage
 
-**Tools:** ChatGPT (the ChatGPT Dot coding assistant) and Antigravity (Gemini).
+**Tools:** ChatGPT, Antigravity (Gemini), and Claude.
 
-**What they did:** ChatGPT read the supplied assessment brief, proposed the implementation, wrote the code and tests, built the React interface, ran the checks, documented the project and created the incremental Git commits. This was an AI-led build commissioned in chat, not a human-written solution with minor autocomplete. Antigravity (Gemini) later audited the repository against all kata requirements, fixed an unclosed SQLite connection in `backend/tests/test_auth.py` that caused a Windows file-lock cleanup error, and re-verified the backend, frontend, and Chromium end-to-end test suites. The commits include AI co-author trailers.
+**What they did:** ChatGPT generated the initial application, tests, docs, and commits. Antigravity (Gemini) audited the repository, fixed a Windows SQLite connection cleanup error in `backend/tests/test_auth.py`, implemented the bug fixes, Tailwind CSS migration, and `booking_service.py` / `common.py` refactor, and re-verified all suites locally. Claude reviewed the `eventline` branch and identified the Tailwind CSS gap, UI/CLI/grammar bugs, leftover `main` branch, doc inconsistencies, and SOLID refactoring opportunity. All AI-assisted commits include `Co-authored-by:` trailers.
 
 **Workflow and trade-offs:** AI made it possible to go from a brief to a working vertical slice quickly. It also initially wrote two tests that checked the wrong thing: the duplicate-code update sent a stock field that updates reject, and the event-cutoff test advanced past the session's expiration. Correcting those tests separately helped prove the intended rules rather than the first validation error. The highest-value checks were the concurrent last-seats test and the browser exercises with the real API.

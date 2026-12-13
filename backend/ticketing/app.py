@@ -5,12 +5,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from . import auth, bookings, catalog
 from .store import initialize
 
 
-def create_app(database: Path | str | None = None, *, clock: Callable[[], datetime] | None = None) -> FastAPI:
+def create_app(
+    database: Path | str | None = None,
+    *,
+    clock: Callable[[], datetime] | None = None,
+    frontend: Path | str | None = None,
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         initialize(app.state.database)
@@ -27,6 +33,9 @@ def create_app(database: Path | str | None = None, *, clock: Callable[[], dateti
     def health():
         return {"status": "ok"}
 
+    dist = frontend or os.getenv("EVENTLINE_FRONTEND")
+    if dist:
+        app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")
     return app
 
 

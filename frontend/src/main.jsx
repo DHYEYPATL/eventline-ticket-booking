@@ -63,7 +63,7 @@ function Workspace({ api, user, onLogout }) {
       return true
     } catch (reason) {
       setError(reason.message)
-      setRevision(value => value + 1)
+      if (endpoint.endsWith("/book") || endpoint.endsWith("/cancel")) setRevision(value => value + 1)
       return false
     } finally {
       setPending(false)

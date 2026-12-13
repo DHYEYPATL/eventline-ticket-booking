@@ -75,6 +75,7 @@ def visitor_journey(browser, base, screenshots):
     login(desktop, "guest@example.test")
     expect(desktop.get_by_role("article")).to_have_count(5)
     expect(desktop.get_by_role("button", name="Sold out")).to_be_disabled()
+    expect(desktop.get_by_role("button", name="Sold out")).to_have_css("background-color", "rgb(235, 230, 229)")
     desktop.screenshot(path=screenshots / "explore.png", full_page=True)
 
     desktop.get_by_label("Event name").fill("jazz")

@@ -28,6 +28,7 @@ class EventTests(APICase):
         payload = self.event_payload(code=" jazz-01 ")
         result = self.client.post("/api/events", headers=self.admin, json=payload)
         self.assertEqual(result.status_code, 409)
+        del payload["seats_available"]
         result = self.client.put(f"/api/events/{second['id']}", headers=self.admin, json=payload)
         self.assertEqual(result.status_code, 409)
         self.assertIn("code", result.json()["detail"].lower())
@@ -79,3 +80,19 @@ class EventTests(APICase):
             with self.subTest(bad=bad):
                 result = self.client.post("/api/events", headers=self.admin, json=self.event_payload(**bad))
                 self.assertEqual(result.status_code, 422, result.text)
+
+    def test_admin_management_includes_past_but_not_archived_events(self):
+        past = self.post_event(self.admin, starts_at=(self.now - timedelta(days=1)).isoformat())
+        archived = self.post_event(self.admin, code="ARCHIVED")
+        self.client.delete(f"/api/events/{archived['id']}", headers=self.admin)
+        result = self.client.get("/api/events/manage", headers=self.admin)
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertEqual([item["id"] for item in result.json()], [past["id"]])
+        self.assertEqual(self.client.get("/api/events/manage", headers=self.guest).status_code, 403)
+
+    def test_edit_cannot_change_inventory(self):
+        event = self.post_event(self.admin)
+        result = self.client.put(f"/api/events/{event['id']}", headers=self.admin,
+                                 json=self.event_payload(seats_available=20))
+        self.assertEqual(result.status_code, 422)
+        self.assertEqual(self.client.get("/api/events", headers=self.guest).json()[0]["seats_available"], 4)

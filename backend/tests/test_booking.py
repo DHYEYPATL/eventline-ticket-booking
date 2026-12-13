@@ -51,6 +51,7 @@ class BookingTests(APICase):
     def test_event_at_start_time_cannot_be_booked_or_cancelled(self):
         booking = self.book(1).json()
         self.now += timedelta(days=7)
+        self.guest = self.headers()  # Renew the session so this tests the event rule.
         self.assertEqual(self.book(1).status_code, 409)
         response = self.client.post(f"/api/bookings/{booking['id']}/cancel", headers=self.guest)
         self.assertEqual(response.status_code, 409)

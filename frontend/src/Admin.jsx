@@ -19,7 +19,7 @@ function EventForm({ editing, pending, onSave, onClose }) {
       <button className="button secondary" type="button" onClick={onClose}>Close form</button>
     </div>
     <div className="admin-grid grid gap-4">
-      <label>Event code<input name="code" pattern="[A-Za-z0-9][A-Za-z0-9_\\-]{0,31}" required
+      <label>Event code<input name="code" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,31}" required
         defaultValue={editing?.code} maxLength={32} placeholder="AFTERHOURS-01"/></label>
       <label>Event name<input name="name" required defaultValue={editing?.name} maxLength={120}/></label>
       <label>Venue<input name="venue" required defaultValue={editing?.venue} maxLength={120}/></label>

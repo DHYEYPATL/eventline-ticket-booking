@@ -85,7 +85,7 @@ function Workspace({ api, user, onLogout }) {
       </div>
     </header>
     <main className="shell workspace" id="main">
-      {page === 'events' && <><Hero/><Filters busy={loading} onChange={next => {
+      {page === 'events' && <><Hero/><Filters initial={fields} busy={loading} onChange={next => {
         setFields(next); setRevision(value => value + 1); setSelected(null); setError(''); setMessage('')
       }}/></>}
       {page === 'events' && <div className="section-heading" id="event-results"><div>

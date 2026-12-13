@@ -26,8 +26,8 @@ export function Hero() {
   </section>
 }
 
-export function Filters({ onChange, busy }) {
-  const [fields, setFields] = useState(emptyFilters)
+export function Filters({ initial = emptyFilters, onChange, busy }) {
+  const [fields, setFields] = useState(initial)
   return <form className="filters rounded-2xl" onSubmit={event => {
     event.preventDefault()
     onChange(fields)

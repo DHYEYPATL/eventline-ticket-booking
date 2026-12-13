@@ -1,0 +1,39 @@
+1
+00:00:00,400 --> 00:00:08,992
+Eventline is a full-stack ticket booking application built with FastAPI, SQLite, React, and Tailwind CSS.
+
+2
+00:00:09,242 --> 00:00:14,306
+A new attendee creates an account and signs in with a revocable bearer session.
+
+3
+00:00:15,267 --> 00:00:21,147
+The catalog displays upcoming events and disables sold-out listings automatically.
+
+4
+00:00:21,397 --> 00:00:27,445
+Attendees can filter events by name, venue, category, date, or price.
+
+5
+00:00:28,400 --> 00:00:35,024
+Reserving two tickets updates available seats atomically inside a SQLite write transaction.
+
+6
+00:00:35,274 --> 00:00:40,050
+Seat inventory drops immediately from twenty-four to twenty-two.
+
+7
+00:00:41,033 --> 00:00:47,513
+In My Bookings, the attendee sees the saved price snapshot and cancels before the event starts.
+
+8
+00:00:47,763 --> 00:00:52,971
+Cancelling marks the reservation cancelled and returns both seats to the event.
+
+9
+00:00:53,933 --> 00:01:00,245
+Signed in as an organizer, the Admin dashboard manages events and inventory separately.
+
+10
+00:01:00,495 --> 00:01:06,423
+Creating events, adding seats, and archiving keep past booking history intact.

@@ -16,6 +16,14 @@ Eventline is a full-stack ticket-booking kata. Attendees can create an account, 
 | --- | --- |
 | ![Organizer dashboard](docs/screenshots/admin.png) | ![Mobile catalog](docs/screenshots/mobile-explore.png) |
 
+### Walkthrough Video
+
+![Eventline walkthrough preview](docs/demo/preview.webp)
+
+[Watch/Download 1080p Narrated Demo (MP4)](docs/demo/demo-1080p.mp4) · [Subtitles (SRT)](docs/demo/captions.en.srt)
+
+*Recorded from the running application against an isolated temporary SQLite database with fictional sample events/accounts and synthetic narration (`edge-tts`, `en-US-AriaNeural`).*
+
 ## Run locally
 
 Prerequisites: Python 3.12+ (verified on 3.12 and 3.13), Node.js 22+ and npm. The backend listens on port 8000, and the frontend's dev proxy forwards requests to it.

@@ -1,0 +1,12 @@
+.git
+.github
+docs
+prompts
+tests
+frontend/node_modules
+frontend/dist
+backend/tests
+backend/data
+**/__pycache__
+**/.venv
+**/.env

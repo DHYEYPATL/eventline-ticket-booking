@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 from .auth import Admin, User
-from .schemas import Input
+from .schemas import Input, ResourceId
 from .store import connection
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -161,7 +161,7 @@ def create_event(body: NewEvent, request: Request, admin: Admin) -> Event:
 
 
 @router.put("/{event_id}")
-def update_event(event_id: int, body: EventDetails, request: Request, admin: Admin) -> Event:
+def update_event(event_id: ResourceId, body: EventDetails, request: Request, admin: Admin) -> Event:
     try:
         with connection(request.app.state.database, write=True) as db:
             row = db.execute(
@@ -177,7 +177,7 @@ def update_event(event_id: int, body: EventDetails, request: Request, admin: Adm
 
 
 @router.post("/{event_id}/add-seats")
-def add_seats(event_id: int, body: AddSeats, request: Request, admin: Admin) -> Event:
+def add_seats(event_id: ResourceId, body: AddSeats, request: Request, admin: Admin) -> Event:
     with connection(request.app.state.database, write=True) as db:
         row = db.execute(
             f"""UPDATE events SET seats_available = seats_available + ?
@@ -190,7 +190,7 @@ def add_seats(event_id: int, body: AddSeats, request: Request, admin: Admin) -> 
 
 
 @router.delete("/{event_id}", status_code=204)
-def delete_event(event_id: int, request: Request, admin: Admin) -> None:
+def delete_event(event_id: ResourceId, request: Request, admin: Admin) -> None:
     with connection(request.app.state.database, write=True) as db:
         found = db.execute("UPDATE events SET archived=1 WHERE id=? AND archived=0", (event_id,)).rowcount
     if not found:

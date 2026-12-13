@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from .auth import User
 from .catalog import missing_event, money, utc_stamp
-from .schemas import Input
+from .schemas import Input, ResourceId
 from .store import connection
 
 router = APIRouter(prefix="/api", tags=["bookings"])
@@ -53,7 +53,7 @@ def select_booking(db: sqlite3.Connection, booking_id: int, user_id: int):
 
 
 @router.post("/events/{event_id}/book", status_code=201)
-def book(event_id: int, body: TicketQuantity, request: Request, user: User) -> Booking:
+def book(event_id: ResourceId, body: TicketQuantity, request: Request, user: User) -> Booking:
     with connection(request.app.state.database, write=True) as db:
         now = utc_stamp(request.app.state.clock())
         event = db.execute(
@@ -85,7 +85,7 @@ def my_bookings(request: Request, user: User) -> list[Booking]:
 
 
 @router.post("/bookings/{booking_id}/cancel")
-def cancel(booking_id: int, request: Request, user: User) -> Booking:
+def cancel(booking_id: ResourceId, request: Request, user: User) -> Booking:
     with connection(request.app.state.database, write=True) as db:
         now = utc_stamp(request.app.state.clock())
         booking = select_booking(db, booking_id, user.id)

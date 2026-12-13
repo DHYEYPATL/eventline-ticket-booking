@@ -1,6 +1,12 @@
+from typing import Annotated
+
+from fastapi import Path
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .security import normalize_email
+
+
+ResourceId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
 class Input(BaseModel):
